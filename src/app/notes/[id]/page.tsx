@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { NoteEditor } from '@/components/notes/note-editor';
+import { ChatPanel } from '@/components/chat/chat-panel';
 import type { Note } from '@/types';
 
 export default function NoteEditPage({ params }: { params: { id: string } }) {
@@ -39,6 +40,13 @@ export default function NoteEditPage({ params }: { params: { id: string } }) {
     }
   }
 
+  function handleInsertFromChat(content: string) {
+    if (!note) return;
+    const newContent = note.content + `\n\n---\n\nAI Suggestion:\n${content}\n`;
+    setNote({ ...note, content: newContent });
+    handleSave({ title: note.title, content: newContent, tags: note.tags });
+  }
+
   if (isLoading) {
     return <div className="animate-pulse text-gray-400">Loading...</div>;
   }
@@ -50,8 +58,16 @@ export default function NoteEditPage({ params }: { params: { id: string } }) {
   }
 
   return (
-    <div className="max-w-6xl">
-      <NoteEditor note={note} onSave={handleSave} />
+    <div className="flex max-w-full">
+      <div className="flex-1 max-w-6xl">
+        <NoteEditor note={note} onSave={handleSave} />
+      </div>
+      <ChatPanel
+        noteId={params.id}
+        noteTitle={note.title}
+        noteContent={note.content}
+        onInsert={handleInsertFromChat}
+      />
     </div>
   );
 }

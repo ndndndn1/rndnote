@@ -11,6 +11,16 @@ export type {
 } from './agent';
 export { validateAgentAction } from './agent';
 
+export type {
+  ChatMessage,
+  ChatRequest,
+  ChatResponse,
+  OllamaConfig,
+} from './chat';
+export { DEFAULT_OLLAMA_CONFIG } from './chat';
+
+export type { Conversation, Message } from './conversation';
+
 export interface ApiResponse<T> {
   success: boolean;
   data?: T;

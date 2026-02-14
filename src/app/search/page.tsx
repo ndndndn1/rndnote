@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { SearchForm } from '@/components/search/search-form';
 import { PaperCard } from '@/components/search/paper-card';
+import { SaveToNoteDialog } from '@/components/search/save-to-note-dialog';
 import type { Paper } from '@/types';
 
 export default function SearchPage() {
@@ -13,6 +14,7 @@ export default function SearchPage() {
   const [page, setPage] = useState(1);
   const [lastQuery, setLastQuery] = useState('');
   const [lastSource, setLastSource] = useState('all');
+  const [dialogPaper, setDialogPaper] = useState<Paper | null>(null);
   const pageSize = 10;
 
   async function handleSearch(query: string, source: string, p = 1) {
@@ -61,6 +63,10 @@ export default function SearchPage() {
     }
   }
 
+  function handleSaveToNote(paper: Paper) {
+    setDialogPaper(paper);
+  }
+
   const totalPages = Math.ceil(total / pageSize);
 
   return (
@@ -97,7 +103,12 @@ export default function SearchPage() {
       {!isLoading && papers.length > 0 && (
         <div className="mt-6 space-y-4">
           {papers.map((paper) => (
-            <PaperCard key={paper.id} paper={paper} onSave={handleSave} />
+            <PaperCard
+              key={paper.id}
+              paper={paper}
+              onSave={handleSave}
+              onSaveToNote={handleSaveToNote}
+            />
           ))}
         </div>
       )}
@@ -122,6 +133,15 @@ export default function SearchPage() {
             Next
           </button>
         </div>
+      )}
+
+      {dialogPaper && (
+        <SaveToNoteDialog
+          paper={dialogPaper}
+          isOpen={true}
+          onClose={() => setDialogPaper(null)}
+          onComplete={() => setDialogPaper(null)}
+        />
       )}
     </div>
   );

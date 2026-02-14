@@ -3,6 +3,9 @@
 ## Objective
 논문 검색과 human-loop를 통한 agent-friendly 인터랙티브 연구노트 개발
 
+## Phase 2 Objective
+로컬 LLM과 대화하며 아이디어 확장. search save한 것 요약과 함께 note에 반영. note save한 것 home dashboard에 반영
+
 ## Architecture Overview
 
 ### Tech Stack
@@ -11,23 +14,18 @@
 - **Database**: better-sqlite3 (lightweight, zero-config)
 - **Styling**: Tailwind CSS + shadcn/ui
 - **Paper APIs**: arXiv API, Semantic Scholar API
+- **Local LLM**: Ollama (REST API)
 - **Editor**: CodeMirror 6 + markdown preview
 - **Agent Interface**: REST API (MCP-compatible patterns)
 
-### Core Concepts
-1. **Note**: Markdown-based research note with metadata, tags, linked papers
-2. **Paper**: Academic paper metadata (title, authors, abstract, DOI, URL)
-3. **AgentAction**: A proposed action by an AI agent that requires human approval
-4. **Human-Loop**: Queue-based mechanism where agents propose actions, humans approve/reject
+### Phase 2 New Concepts
+1. **Ollama Client**: Local LLM integration via Ollama REST API
+2. **Chat**: Conversational idea expansion within note context
+3. **Paper Summary**: LLM-generated paper summaries
+4. **Save-to-Note**: Paper search → summarize → note workflow
+5. **Dashboard**: Home page with recent notes, papers, stats
 
-### Key Features
-- Search papers from arXiv and Semantic Scholar
-- Create/edit/delete research notes in markdown
-- Link papers to notes as references
-- Agent API: external agents can search papers, read/write notes, propose actions
-- Human-in-the-loop: agent actions require human approval before execution
-
-## Dependency Graph (Mermaid)
+## Phase 1 Dependency Graph (Completed)
 
 ```mermaid
 graph TD
@@ -58,8 +56,30 @@ graph TD
     T005 --> T014
 ```
 
+## Phase 2 Dependency Graph (Current)
+
+```mermaid
+graph TD
+    %% Feature 1: Local LLM Chat
+    T015[task-015: Ollama Client] --> T016[task-016: Chat Service & API]
+    T016 --> T017[task-017: Chat UI Panel]
+
+    %% Feature 2: Paper → Summary → Note
+    T015 --> T018[task-018: Paper Summarization]
+    T018 --> T019[task-019: Save-to-Note API]
+    T019 --> T020[task-020: Enhanced Search UI]
+
+    %% Feature 3: Home Dashboard
+    T021[task-021: Dashboard Data API] --> T022[task-022: Dashboard UI]
+
+    %% Cross-feature (implicit): T017 depends on existing Note Editor (done)
+    %% T020 depends on existing Search UI (done)
+    %% T022 depends on existing layout (done)
+```
+
 ## Progress Tracker
 
+### Phase 1 (Completed)
 | Task | Name | Status | Location |
 |------|------|--------|----------|
 | 001 | Project Scaffolding | done | done/ |
@@ -76,3 +96,15 @@ graph TD
 | 012 | Note Editor UI | done | done/ |
 | 013 | Human-Loop UI | done | done/ |
 | 014 | E2E Integration Tests | done | done/ |
+
+### Phase 2 (Current)
+| Task | Name | Status | Location |
+|------|------|--------|----------|
+| 015 | Ollama Client Library | queued | queue/ |
+| 016 | Chat Service & API Routes | pending | pending/ |
+| 017 | Chat UI Panel | pending | pending/ |
+| 018 | Paper Summarization Service | pending | pending/ |
+| 019 | Save-to-Note Workflow API | pending | pending/ |
+| 020 | Enhanced Search UI | pending | pending/ |
+| 021 | Dashboard Data API | queued | queue/ |
+| 022 | Home Dashboard UI | pending | pending/ |

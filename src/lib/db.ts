@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import path from 'path';
-import type { Note, Paper, AgentAction } from '@/types';
+import type { Note, Paper, AgentAction, Conversation, Message } from '@/types';
 
 const DB_PATH = path.join(process.cwd(), 'data', 'rndnote.db');
 
@@ -60,6 +60,23 @@ export function runMigrations(db: Database.Database): void {
       result TEXT,
       created_at TEXT NOT NULL,
       resolved_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS conversations (
+      id TEXT PRIMARY KEY,
+      note_id TEXT,
+      title TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY,
+      conversation_id TEXT NOT NULL,
+      role TEXT NOT NULL CHECK(role IN ('system', 'user', 'assistant')),
+      content TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
     );
   `);
 }
@@ -193,4 +210,47 @@ export function rowToAgentAction(row: Record<string, unknown>): AgentAction {
   if (row.result != null) action.result = JSON.parse(row.result as string);
   if (row.resolved_at != null) action.resolvedAt = row.resolved_at as string;
   return action;
+}
+
+// Conversation row converters
+
+export interface ConversationRow {
+  [key: string]: unknown;
+  id: string;
+  note_id: string | null;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export function rowToConversation(row: Record<string, unknown>): Conversation {
+  const conv: Conversation = {
+    id: row.id as string,
+    title: row.title as string,
+    createdAt: row.created_at as string,
+    updatedAt: row.updated_at as string,
+  };
+  if (row.note_id != null) conv.noteId = row.note_id as string;
+  return conv;
+}
+
+// Message row converters
+
+export interface MessageRow {
+  [key: string]: unknown;
+  id: string;
+  conversation_id: string;
+  role: string;
+  content: string;
+  created_at: string;
+}
+
+export function rowToMessage(row: Record<string, unknown>): Message {
+  return {
+    id: row.id as string,
+    conversationId: row.conversation_id as string,
+    role: row.role as Message['role'],
+    content: row.content as string,
+    createdAt: row.created_at as string,
+  };
 }

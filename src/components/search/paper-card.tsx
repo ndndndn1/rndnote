@@ -5,9 +5,10 @@ import type { Paper } from '@/types';
 interface PaperCardProps {
   paper: Paper;
   onSave?: (paper: Paper) => void;
+  onSaveToNote?: (paper: Paper) => void;
 }
 
-export function PaperCard({ paper, onSave }: PaperCardProps) {
+export function PaperCard({ paper, onSave, onSaveToNote }: PaperCardProps) {
   return (
     <div className="rounded-lg border border-gray-200 p-4">
       <div className="flex items-start justify-between gap-3">
@@ -31,6 +32,14 @@ export function PaperCard({ paper, onSave }: PaperCardProps) {
         >
           Save
         </button>
+        {onSaveToNote && (
+          <button
+            onClick={() => onSaveToNote(paper)}
+            className="rounded-md bg-blue-100 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-200"
+          >
+            Save to Note
+          </button>
+        )}
         {paper.pdfUrl && (
           <a
             href={paper.pdfUrl}
